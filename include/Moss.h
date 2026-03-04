@@ -1,12 +1,10 @@
-#ifndef MOSS_H
-#define MOSS_H
+#pragma once
 
 #include "Thing.h"
 
 class Moss : public Thing {
 public:
-    Moss() = default;
-    ~Moss() override = default;
+    Moss(World *world = nullptr) : Thing(world) {};
     Moss(Moss &parent);
 
     void move() override;
@@ -14,5 +12,3 @@ public:
     void son() override;
     void mutate() override;
 };
-
-#endif // MOSS_H

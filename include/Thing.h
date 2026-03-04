@@ -1,33 +1,24 @@
-#ifndef THING_H
-#define THING_H
+#pragma once
 
 #include <stdexcept>
 
 // Forward declaration
 class World;
 
+const double THING_DEFAULT_ENERGY = 5.0;
+const double THING_DEFAULT_MIN_ENERGY_SON = 5.0;
+const double THING_DEFAULT_ENERGY_SON = 0.125;
+
+
 class Thing {
 public:
+    friend class World; // Allow World to access private members of Thing
+
     // Default constructor with safe defaults
-    Thing(World* world = nullptr)
-        : energy(1.0), minEnergySon(1.0), energySon(1.0), alive(true), world(world) {
-    }
+    Thing(World* world = nullptr);
 
     // Constructor that validates inputs (> 0)
-    Thing(double energy, double minEnergySon, double energySon, World* world = nullptr)
-        : energy(energy), minEnergySon(minEnergySon), energySon(energySon), alive(true), world(world) {
-        if (this->energy <= 0.0) {
-            throw std::invalid_argument("energy must be greater than 0");
-        }
-        if (this->minEnergySon <= 0.0) {
-            throw std::invalid_argument("minEnergySon must be greater than 0");
-        }
-        if (this->energySon <= 0.0) {
-            throw std::invalid_argument("energySon must be greater than 0");
-        }
-    }
-
-    virtual ~Thing() = default;
+    Thing(double energy, double minEnergySon, double energySon, int x, int y, World* world = nullptr);
 
     // Associate this Thing with a World
     void setWorld(class World* w) { world = w; }
@@ -40,25 +31,14 @@ public:
     virtual void eat() = 0;
     virtual void son() = 0;
     virtual void mutate() = 0;
-    virtual void die() final {
-        if (energy <= 0.0) alive = false;
-    }
-
-    // Non-overridable cycle: calls the lifecycle steps in order
-    virtual void cycle() final {
-        if (!alive) return; // Dead things don't do anything
-        move();
-        eat();
-        son();
-        die();
-    }
+    virtual void die() final;
+    virtual void cycle() final;
 
 protected:
+    int x, y;
     double energy;
     double minEnergySon;
     double energySon;
     bool alive;
     World* world;
 };
-
-#endif // THING_H
